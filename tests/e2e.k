@@ -22,5 +22,10 @@ fn main() {
     assert(count == 4 && pending.len == 0 && cursor.kind == 3);
     assert(container_events::next_event(first, 128, event) == 0 && container_events::apply(event, cursor, changed) == 5 && cursor.kind == 3);
     assert(container_events::next_event("\0\0\0\0\x07\x0a\x01c\x18\x01\x18\x02", 128, event) == 3);
+    assert(container_events::next_event("\0\0\0\0\x0b\x08\xff\xff\xff\xff\xff\xff\xff\xff\xff\x02", 128, event) == 3);
+    assert(container_events::next_event("\0\0\0\0\x01\x53", 128, event) == 3);
+    assert(container_events::next_event("\0\0\0\0\x01\x54", 128, event) == 3);
+    assert(container_events::next_event("\0\0\0\0\x0e\x59\x01\x02\x03\x04\x05\x06\x07\x08\x5d\x01\x02\x03\x04", 128, event) == 3);
+    for rc in 6 { assert(container_events::events_diagnostic(rc).len > 0); }
     assert(container_events::events_diagnostic(1) == "incomplete frame"); print("E2E OK");
 }
