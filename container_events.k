@@ -3,7 +3,7 @@ import std;
 import .internal.events_pb;
 struct Event { id: u8[..256] = "", kind: i64 = 0, created: i64 = 0, used: i64 = 0 }
 struct Cursor { id: u8[..256] = "", kind: i64 = -1, created: i64 = 0 }
-fn events_diagnostic(rc: i64) -> const u8[:] {
+inline fn events_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; } if rc == 1 { return "incomplete frame"; } if rc == 2 { return "unsupported compression or length"; }
     if rc == 3 { return "invalid CRI event"; } if rc == 4 { return "wrong container"; } return "stale event or lifecycle gap";
 }
@@ -32,7 +32,7 @@ fn next_event(wire: const u8[:], limit: i64, out: Event&) -> i64 {
     if draft.id.len == 0 || draft.created == 0 { return 3; } out = draft; return 0;
 }
 // Per-ID projections can start mid-stream. Gaps require a status refresh.
-fn apply(event: const Event&, cursor: Cursor&, changed: bool&) -> i64 {
+inline fn apply(event: const Event&, cursor: Cursor&, changed: bool&) -> i64 {
     if event.id.len == 0 || event.created <= 0 || event.kind < 0 || event.kind > 3 { return 3; }
     if cursor.kind != -1 {
         if cursor.id[..] != event.id[..] { return 4; }
